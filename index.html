@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>LOJA GOD</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(180deg, #1a0033, #0f0f0f);
+  color: white;
+  text-align: center;
+}
+
+.top-bar {
+  background: #14002b;
+  padding: 10px;
+  font-size: 14px;
+  color: #00ffcc;
+  font-weight: bold;
+  display: flex;
+  justify-content: space-around;
+}
+
+.container { margin-top: 40px; }
+
+.pix-box {
+  background: #1a0033;
+  padding: 20px;
+  border-radius: 15px;
+  display: inline-block;
+  margin-top: 20px;
+  box-shadow: 0 0 20px #6a00ff;
+}
+
+.pix-box img { width: 200px; border-radius: 10px; }
+
+.btn {
+  display: block;
+  margin: 10px auto;
+  background: #00ffcc;
+  color: black;
+  border: none;
+  padding: 15px 25px;
+  font-size: 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  width: 250px;
+}
+
+.btn:hover { background: #00ccaa; }
+
+.notification {
+  position: fixed;
+  bottom: 20px;
+  left: 20px;
+  background: #1a1a1a;
+  border-left: 5px solid #00ffcc;
+  padding: 15px 20px;
+  border-radius: 10px;
+  font-size: 14px;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: 0.5s;
+}
+
+.notification.show {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* PRODUTO */
+.produto {
+  background: #220044;
+  margin: 15px auto;
+  padding: 15px;
+  border-radius: 10px;
+  width: 260px;
+  box-shadow: 0 0 10px #6a00ff;
+}
+
+.vendido { color: red; font-weight: bold; }
+
+/* PAINEL ADM */
+#admPanel {
+  display: none;
+  position: fixed;
+  top: 0;
+  right: 0;
+  width: 300px;
+  height: 100%;
+  background: #0f0f0f;
+  border-left: 2px solid #00ffcc;
+  padding: 15px;
+  overflow-y: auto;
+}
+</style>
+</head>
+
+<body>
+
+<div class="top-bar">
+🔥 <span id="onlineCount">127</span> online agora
+💰 <span id="salesCount">23</span> compras hoje
+📦 <span id="stockCount">5</span> contas restantes
+</div>
+
+<div class="container">
+<h1 id="titulo">COMPRE SUA CONTA GOD</h1>
+<p>Pagamento via Pix e entrega imediata</p>
+
+<div id="produtos"></div>
+
+<div class="pix-box">
+<h3>PAGUE COM PIX</h3>
+
+<img src="pix.png" alt="QR Code Pix">
+
+<p id="pixKey" style="word-break: break-all; font-size: 12px;">
+00020126580014BR.GOV.BCB.PIX0136c65dc5c2-e6c8-4f82-9787-37b361d1c659520400005303986540520.005802BR5925Zlatan Henrique Carmo dos6009SAO PAULO62140510diW8iAq9zn6304A612
+</p>
+
+<button class="btn" onclick="copiarPix()">COPIAR CHAVE PIX</button>
+
+<a href="https://wa.me/5524981049548?text=Pronto%20ja%20paguei%20a%20conta%20god%20segue%20comprovante" target="_blank">
+<button class="btn">JÁ PAGUEI</button>
+</a>
+
+</div>
+</div>
+
+<div class="notification" id="notification"></div>
+
+<!-- PAINEL ADM -->
+<div id="admPanel">
+<h2>PAINEL ADM</h2>
+<div id="admProdutos"></div>
+</div>
+
+<script>
+function copiarPix() {
+  const chave = document.getElementById("pixKey").innerText;
+  navigator.clipboard.writeText(chave);
+  alert("Chave Pix copiada!");
+}
+
+/* CONTADORES */
+let online = 127;
+let sales = 23;
+let stock = 5;
+
+const onlineElement = document.getElementById("onlineCount");
+const salesElement = document.getElementById("salesCount");
+const stockElement = document.getElementById("stockCount");
+
+setInterval(() => {
+  let change = Math.floor(Math.random() * 5);
+  online += Math.random() > 0.5 ? change : -change;
+  if (online < 90) online = 90;
+  if (online > 300) online = 300;
+  onlineElement.textContent = online;
+}, 3000);
+
+/* PRODUTOS */
+let produtos = [
+  { nome: "Conta GOD #1", vendido: false },
+  { nome: "Conta GOD #2", vendido: false },
+  { nome: "Conta GOD #3", vendido: false },
+  { nome: "Conta GOD #4", vendido: false },
+  { nome: "Conta GOD #5", vendido: false }
+];
+
+function renderProdutos() {
+  const div = document.getElementById("produtos");
+  div.innerHTML = "";
+
+  produtos.forEach(p => {
+    div.innerHTML += `
+      <div class="produto">
+        ${p.nome}<br>
+        ${p.vendido ? '<span class="vendido">VENDIDO</span>' : 'DISPONÍVEL'}
+      </div>
+    `;
+  });
+}
+
+function renderAdm() {
+  const div = document.getElementById("admProdutos");
+  div.innerHTML = "";
+
+  produtos.forEach((p, i) => {
+    if (!p.vendido) {
+      div.innerHTML += `
+        <div class="produto">
+          ${p.nome}
+          <button class="btn" onclick="aprovar(${i})">APROVAR VENDA</button>
+        </div>
+      `;
+    }
+  });
+}
+
+function aprovar(index) {
+  produtos[index].vendido = true;
+  sales++;
+  stock--;
+
+  salesElement.textContent = sales;
+  stockElement.textContent = stock;
+
+  renderProdutos();
+  renderAdm();
+}
+
+renderProdutos();
+renderAdm();
+
+/* NOTIFICAÇÕES */
+const nomes = ["Lucas","Matheus","Pedro","João","Carlos","Felipe","Rafael","Gustavo"];
+const notification = document.getElementById("notification");
+
+function mostrarNotificacao() {
+  const nomeAleatorio = nomes[Math.floor(Math.random() * nomes.length)];
+  notification.textContent = nomeAleatorio + " acabou de comprar conta GOD";
+  notification.classList.add("show");
+  setTimeout(() => notification.classList.remove("show"), 4000);
+}
+
+setInterval(() => mostrarNotificacao(), Math.random() * 5000 + 5000);
+
+/* ABRIR ADM COM 5 CLIQUES */
+let cliques = 0;
+document.getElementById("titulo").addEventListener("click", () => {
+  cliques++;
+  if (cliques >= 5) {
+    let senha = prompt("Digite a senha ADM:");
+    if (senha === "0103") {
+      document.getElementById("admPanel").style.display = "block";
+    } else {
+      alert("Senha errada");
+    }
+    cliques = 0;
+  }
+});
+</script>
+
+</body>
+</html>
